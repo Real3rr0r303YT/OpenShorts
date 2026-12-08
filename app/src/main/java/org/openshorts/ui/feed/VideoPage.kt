@@ -1,5 +1,8 @@
 package org.openshorts.ui.feed
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.mutableStateOf
+import org.openshorts.ui.components.formatSeek
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -577,27 +580,73 @@ private fun SpinningDisc(avatarUrl: String?, name: String, spinning: Boolean) {
     }
 }
 
-/** Thin progress bar at the bottom of the active video. */
+/** Thin progress bar at the bottom of the active video. Drag along it to seek; the target time shows above. */
 @Composable
 private fun PlaybackProgress(player: Player, modifier: Modifier = Modifier) {
     var progress by remember { mutableFloatStateOf(0f) }
+    var scrub by remember(player) { mutableStateOf<Float?>(null) }
+    val haptics = LocalHapticFeedback.current
     LaunchedEffect(player) {
         while (true) {
             val duration = player.duration
-            progress = if (duration > 0) (player.currentPosition.toFloat() / duration).coerceIn(0f, 1f) else 0f
+            if (scrub == null) {
+                progress = if (duration > 0) (player.currentPosition.toFloat() / duration).coerceIn(0f, 1f) else 0f
+            }
             delay(50)
         }
     }
-    Box(
-        modifier
-            .height(2.dp)
-            .background(Color.White.copy(alpha = 0.2f)),
-    ) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        scrub?.let { fraction ->
+            Text(
+                text = formatSeek(fraction, player.duration.coerceAtLeast(0)),
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium.copy(shadow = TextShadow),
+            )
+            Spacer(Modifier.height(12.dp))
+        }
+        // 24dp touch strip around the 2dp line; horizontal drags never compete with the vertical pager.
         Box(
             Modifier
-                .fillMaxWidth(progress)
-                .height(2.dp)
-                .background(Brush.horizontalGradient(listOf(GlowCyan, Color.White))),
-        )
+                .fillMaxWidth()
+                .height(24.dp)
+                .pointerInput(player) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset ->
+                            if (player.duration > 0) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                scrub = (offset.x / size.width).coerceIn(0f, 1f)
+                            }
+                        },
+                        onDragEnd = {
+                            scrub?.let { fraction ->
+                                player.seekTo((player.duration * fraction).toLong())
+                                progress = fraction
+                            }
+                            scrub = null
+                        },
+                        onDragCancel = { scrub = null },
+                    ) { change, _ ->
+                        if (scrub != null) {
+                            change.consume()
+                            scrub = (change.position.x / size.width).coerceIn(0f, 1f)
+                        }
+                    }
+                },
+            contentAlignment = Alignment.BottomStart,
+        ) {
+            val thickness = if (scrub != null) 4.dp else 2.dp
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(thickness)
+                    .background(Color.White.copy(alpha = 0.2f)),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth(scrub ?: progress)
+                    .height(thickness)
+                    .background(Brush.horizontalGradient(listOf(GlowCyan, Color.White))),
+            )
+        }
     }
 }

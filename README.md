@@ -42,6 +42,7 @@ Install `OpenShorts-vX.Y.Z-debug.apk`. Each release includes SHA-256 checksums s
   (PeerTube | YouTube Shorts) with For You, Edits, Cybersecurity, Gaming, Tech and Anime tabs
 - 🎵 **TikTok embeds (optional)** – share a TikTok link to OpenShorts (or paste it) and it plays full screen in
   TikTok's official embed player inside the swipe feed
+- ⏩ **Drag to seek** – drag along the progress bar to jump through a clip; the target time shows while you drag
 - ⏭️ **Auto-skip** – videos that cannot be played are skipped automatically instead of stopping the feed
 - 🔍 **Search** – free text, `#tags` and `@creator@server`, live creator suggestions, tech topic shortcuts
 - ❤️ **Action rail** on every video – glowing buttons with touch feedback and haptics: creator avatar with animated
