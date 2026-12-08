@@ -21,3 +21,9 @@ fun formatDuration(seconds: Int): String {
     val s = seconds % 60
     return if (h > 0) "%d:%02d:%02d".format(Locale.ROOT, h, m, s) else "%d:%02d".format(Locale.ROOT, m, s)
 }
+
+/** "0:12 / 0:45" for the seek label: [fraction] of a [durationMs] long video. */
+fun formatSeek(fraction: Float, durationMs: Long): String {
+    val total = (durationMs / 1000).toInt()
+    return formatDuration((total * fraction.coerceIn(0f, 1f)).toInt()) + " / " + formatDuration(total)
+}
