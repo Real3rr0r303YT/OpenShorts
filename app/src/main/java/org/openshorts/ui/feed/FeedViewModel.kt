@@ -1,5 +1,10 @@
 package org.openshorts.ui.feed
 
+import org.openshorts.data.peertube.downloadFileName
+import android.os.Environment
+import android.os.Build
+import android.net.Uri
+import android.app.DownloadManager
 import android.app.Application
 import androidx.annotation.OptIn
 import androidx.lifecycle.AndroidViewModel
@@ -631,6 +636,30 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
     /** Double-tap: only ever adds a like, like in other short-video apps. */
     fun like(video: Video) {
         if (video.uuid !in likedIds.value) toggleLike(video)
+    }
+
+    /** Saves a PeerTube video to Movies/OpenShorts (app storage before Android 10, which needs no permission). */
+    fun download(video: Video) {
+        viewModelScope.launch {
+            val url = runCatching { feed.downloadUrl(video) }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull()
+            if (url == null) {
+                _notices.tryEmit(R.string.download_unavailable)
+                return@launch
+            }
+            val name = downloadFileName(video.title, url)
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setTitle(video.title)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_MOVIES, "OpenShorts/$name")
+            } else {
+                request.setDestinationInExternalFilesDir(app, Environment.DIRECTORY_MOVIES, name)
+            }
+            app.getSystemService(DownloadManager::class.java).enqueue(request)
+            _notices.tryEmit(R.string.download_started)
+        }
     }
 
     fun toggleSaved(video: Video) {

@@ -86,6 +86,14 @@ class PeerTubeClient(private val userAgent: String) {
                 ?: selectBestFile(details.files + details.streamingPlaylists.flatMap { it.files })?.fileUrl
         }
 
+    /** A progressive file (up to 1080p) to save offline, or null when the uploader disabled downloads. */
+    suspend fun downloadUrl(instanceUrl: String, uuid: String): String? =
+        withContext(Dispatchers.IO) {
+            val details = json.decodeFromString<VideoDetails>(get("$instanceUrl/api/v1/videos/$uuid"))
+            if (!details.downloadEnabled) return@withContext null
+            selectBestFile(details.files + details.streamingPlaylists.flatMap { it.files }, maxHeight = 1080)?.fileUrl
+        }
+
     /** Top-level comments of a video, newest first. */
     suspend fun comments(instanceUrl: String, uuid: String, start: Int, count: Int): CommentPage =
         withContext(Dispatchers.IO) {
@@ -116,6 +124,14 @@ class PeerTubeClient(private val userAgent: String) {
     private companion object {
         const val TIMEOUT_MS = 15_000
     }
+}
+
+/** "My clip: 1/2" + ".../720.mp4" -> "My clip_ 1_2.mp4"; safe on every file system. */
+fun downloadFileName(title: String, fileUrl: String): String {
+    val ext = fileUrl.substringBefore('?').substringAfterLast('/').substringAfterLast('.', "")
+        .lowercase().takeIf { it.matches(Regex("[a-z0-9]{2,4}")) } ?: "mp4"
+    val base = title.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_").trim().take(80).trim().ifEmpty { "video" }
+    return "$base.$ext"
 }
 
 /** Highest resolution up to [maxHeight], or the smallest available file if all are larger. */

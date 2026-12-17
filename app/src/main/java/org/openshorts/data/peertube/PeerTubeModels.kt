@@ -50,6 +50,8 @@ data class ActorImage(
 @Serializable
 data class VideoDetails(
     val uuid: String,
+    /** The uploader can forbid downloads; OpenShorts respects that. */
+    val downloadEnabled: Boolean = true,
     val files: List<VideoFile> = emptyList(),
     val streamingPlaylists: List<StreamingPlaylist> = emptyList(),
 )

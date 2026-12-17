@@ -26,6 +26,9 @@
     <string name="save_video">Save</string>
     <string name="saved">Saved</string>
     <string name="share">Share</string>
+    <string name="download">Save</string>
+    <string name="download_started">Downloading to Movies/OpenShorts…</string>
+    <string name="download_unavailable">The uploader does not allow downloading this video</string>
     <string name="follow">Follow</string>
     <string name="unfollow">Unfollow</string>
     <string name="following_button">Following</string>

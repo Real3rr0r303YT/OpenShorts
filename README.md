@@ -47,6 +47,8 @@ Install `OpenShorts-vX.Y.Z-debug.apk`. Each release includes SHA-256 checksums s
 - 🔍 **Search** – free text, `#tags` and `@creator@server`, live creator suggestions, tech topic shortcuts
 - ❤️ **Action rail** on every video – glowing buttons with touch feedback and haptics: creator avatar with animated
   ring and follow button, like with particle burst and live counter, comments, save, share, spinning creator disc
+- ⬇️ **Save offline** – PeerTube videos get a download button (up to 1080p, saved to *Movies/OpenShorts*);
+  it respects the uploader's *downloads disabled* setting. YouTube and TikTok are not downloadable.
 - 💬 **Comments** – read a video's PeerTube comments in a bottom sheet
 - 👤 **Profile** – avatar, custom banner (image or color), bio, supporter badge, your own tip link, stats
   (following / followers / likes) and tabs for posted, liked and saved videos and followed creators

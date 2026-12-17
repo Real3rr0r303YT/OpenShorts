@@ -24,6 +24,9 @@
     <string name="save_video">Speichern</string>
     <string name="saved">Gespeichert</string>
     <string name="share">Teilen</string>
+    <string name="download">Laden</string>
+    <string name="download_started">Wird in Filme/OpenShorts gespeichert…</string>
+    <string name="download_unavailable">Der Uploader erlaubt keinen Download dieses Videos</string>
     <string name="follow">Folgen</string>
     <string name="unfollow">Entfolgen</string>
     <string name="following_button">Gefolgt</string>

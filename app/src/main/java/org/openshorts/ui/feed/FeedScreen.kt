@@ -359,6 +359,7 @@ private fun VideoPager(
                 onFollow = { viewModel.toggleFollow(video) },
                 onOpenComments = { onOpenComments(video) },
                 onOpenCreator = { onOpenCreator(video) },
+                onDownload = { viewModel.download(video) },
                 onEmbedError = { viewModel.onVideoFailed(video.uuid) },
                 onEmbedReady = viewModel::onVideoReady,
             )

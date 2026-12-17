@@ -37,6 +37,11 @@ class FeedRepository(
             youTubeWeb.searchShorts(query)
         }
 
+    /** File URL to save [video] offline: PeerTube only, and only when its uploader allows downloads. */
+    suspend fun downloadUrl(video: Video): String? =
+        if (video.isYouTube || video.isTikTok || video.instanceUrl.isEmpty()) null
+        else peerTube.downloadUrl(video.instanceUrl, video.uuid)
+
     /** A playable stream URL for [video], or null if it cannot be played (the feed then skips it). */
     suspend fun resolveStream(video: Video, fallbackInstance: String): String? {
         if (video.isTikTok) return null

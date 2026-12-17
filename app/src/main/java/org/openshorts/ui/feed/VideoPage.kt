@@ -1,5 +1,6 @@
 package org.openshorts.ui.feed
 
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.mutableStateOf
 import org.openshorts.ui.components.formatSeek
@@ -128,6 +129,7 @@ internal fun VideoPage(
     onFollow: () -> Unit,
     onOpenComments: () -> Unit,
     onOpenCreator: () -> Unit,
+    onDownload: () -> Unit = {},
     /** TikTok embed failed / became ready (used to skip broken videos). */
     onEmbedError: () -> Unit = {},
     onEmbedReady: () -> Unit = {},
@@ -300,6 +302,15 @@ internal fun VideoPage(
                             onToggleSaved()
                         },
                     )
+                    if (!video.isYouTube && !video.isTikTok) {
+                        val downloadLabel = stringResource(R.string.download)
+                        RailButton(
+                            icon = Icons.Filled.Download,
+                            label = downloadLabel,
+                            contentDescription = downloadLabel,
+                            onClick = onDownload,
+                        )
+                    }
                     RailButton(
                         icon = Icons.Filled.Share,
                         label = shareTitle,
