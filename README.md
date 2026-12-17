@@ -240,3 +240,9 @@ See [LICENSE](LICENSE) for the full text.
   Made by <a href="https://github.com/Real3rr0r303YT"><b>Real3rr0r303YT</b></a> with ❤️ for an open, decentralized web ·
   <a href="https://buymeacoffee.com/3rr0r303YT"><b>Support OpenShorts</b></a>
 </p>
+
+## License
+
+Copyright (C) 2026 Real3rr0r303YT
+
+Licensed under the GNU General Public License v3.0 (GPLv3). See [LICENSE](LICENSE).
